@@ -11,9 +11,6 @@ Usage:
                  (default: imdb_data_cleaned_2.csv).
   --url          Base URL of the Flask API (default: http://localhost:5000).
   --max-requests Total requests before stopping and generating the report (default: 1000).
-
-~30% of each batch are POST (write) requests drawn from --write-csv; ~70% are GET reads.
-After the run, a benchmark HTML chart and raw CSV are written to disk.
 """
 
 import argparse
@@ -24,10 +21,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
 
 def int_or_none(value):
     try:
@@ -68,11 +61,6 @@ def load_csv(path):
             show = {k: v for k, v in show.items() if v is not None}
             shows.append(show)
     return shows
-
-
-# ---------------------------------------------------------------------------
-# Create flow
-# ---------------------------------------------------------------------------
 
 def delete_all_shows(base_url):
     print("Fetching existing shows to delete...")
@@ -131,10 +119,6 @@ def create_shows(base_url, shows):
     print(f"Done. Created {created}/{total}, {errors} error(s).")
 
 
-# ---------------------------------------------------------------------------
-# Continuous read flow
-# ---------------------------------------------------------------------------
-
 def single_read(base_url, showid=None):
     """Perform one GET request. Returns (status_code, elapsed_ms)."""
     url = f"{base_url}/shows/{showid}" if showid else f"{base_url}/shows"
@@ -159,8 +143,6 @@ def single_write(base_url, show):
         elapsed = (time.monotonic() - start) * 1000
         return None, elapsed
 
-
-# Ratio of write slots per batch (0.0 = all reads, 1.0 = all writes)
 _WRITE_RATIO = 0.3
 
 
@@ -241,11 +223,6 @@ def run_requests(base_url, show_ids, write_pool, freq, volume, max_requests):
                     time.sleep(sleep_for)
 
     return records
-
-
-# ---------------------------------------------------------------------------
-# Benchmark report
-# ---------------------------------------------------------------------------
 
 def _build_chart_html(records):
     """Return a self-contained HTML page with four Chart.js line charts."""
@@ -376,11 +353,6 @@ def generate_report(records):
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(_build_chart_html(records))
     print(f"Charts HTML : {html_path}")
-
-
-# ---------------------------------------------------------------------------
-# Entry point
-# ---------------------------------------------------------------------------
 
 def parse_args():
     parser = argparse.ArgumentParser(description="IMDB dataset loader and benchmark tester.")
