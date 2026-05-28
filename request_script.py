@@ -55,11 +55,6 @@ def validate_types(data):
     return None
 
 
-# ---------------------------------------------------------------------------
-# GET /shows           
-# GET /shows/<showid>
-# ---------------------------------------------------------------------------
-
 @app.route("/shows", methods=["GET"])
 def get_shows():
     query = {}
@@ -88,9 +83,6 @@ def get_show(showid):
         return jsonify({"error": str(e)}), 500
 
 
-# ---------------------------------------------------------------------------
-# POST /shows
-# ---------------------------------------------------------------------------
 
 @app.route("/shows", methods=["POST"])
 def create_show():
@@ -118,10 +110,6 @@ def create_show():
     except PyMongoError as e:
         return jsonify({"error": str(e)}), 500
 
-
-# ---------------------------------------------------------------------------
-# PUT /shows/<showid> 
-# ---------------------------------------------------------------------------
 
 @app.route("/shows/<showid>", methods=["PUT"])
 def update_show(showid):
@@ -154,10 +142,6 @@ def update_show(showid):
     except PyMongoError as e:
         return jsonify({"error": str(e)}), 500
 
-
-# ---------------------------------------------------------------------------
-# DELETE /shows/<showid> 
-# ---------------------------------------------------------------------------
 
 @app.route("/shows/<showid>", methods=["DELETE"])
 def delete_show(showid):
